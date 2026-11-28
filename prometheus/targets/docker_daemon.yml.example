@@ -1,0 +1,9 @@
+# file should be renamed to *.yml
+# requires "metrics-addr" in /etc/docker/daemon.json on the target host
+
+- targets:
+    - 127.0.0.1:9323
+  labels:
+    service: monitoring
+    env: prod
+    job: docker_daemon

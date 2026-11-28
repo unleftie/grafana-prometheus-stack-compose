@@ -1,0 +1,22 @@
+# docker daemon metrics, enabled with "metrics-addr" in /etc/docker/daemon.json
+groups:
+  - name: docker_daemon
+    rules:
+      - alert: DockerDaemonMetricsDown
+        expr: up{job="docker_daemon"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Docker daemon metrics on {{ $labels.instance }} are down"
+          description: "Docker daemon metrics endpoint {{ $labels.instance }} has been unreachable for more than 5m"
+
+      # restart backoff caps at 1m, so a crash loop stays above the threshold while a redeploy is a short spike
+      - alert: DockerContainerCrashLoop
+        expr: increase(engine_daemon_container_actions_seconds_count{action="start"}[10m]) > 3
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Container crash loop on {{ $labels.service }}"
+          description: "Docker on {{ $labels.instance }} has been starting containers continuously for more than 15m, run `docker ps -a --filter status=restarting` to find them\n  VALUE = {{ $value }}"
